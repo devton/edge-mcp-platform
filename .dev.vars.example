@@ -1,0 +1,6 @@
+# Copy to .dev.vars for `wrangler dev` (never commit .dev.vars). Generate values with: openssl rand -base64 32
+SESSION_SECRET=change-me
+FALLBACK_SECRET=change-me-too
+DEV_LOGIN=1
+OPEN_SIGNUP=1
+CONTROL_HOST=localhost

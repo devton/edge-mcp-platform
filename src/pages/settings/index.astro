@@ -1,0 +1,6 @@
+---
+// Every /settings/<tab> on a tenant host serves this page (src/worker.ts); the island reads the tab from the URL.
+import Base from "../../layouts/Base.astro"
+import Settings from "../../components/Settings"
+---
+<Base title="Settings"><Settings client:load /></Base>
