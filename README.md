@@ -1,7 +1,27 @@
 # edge-mcp-platform
 
-A multi-tenant platform on Cloudflare where people **and their agents** operate a company through one policy-gated MCP
-server. Built from the [`edge-mcp-platform`](https://github.com/devton/skills-blackhole/tree/main/skills/devops/edge-mcp-platform) skill.
+![Edge MCP platform: one Worker with an OAuth MCP, one OPA policy for people and agents, a sealed vault per tenant, Linux servers with no open port](docs/img/edge-mcp-platform.webp)
+
+A multi-tenant platform on Cloudflare where people **and their agents** run a company through one policy-gated MCP
+server. People and agents go through the same door, the same policy decides for both, and neither ever sees the
+secret it is using.
+
+> **Why this exists and how it was built:** read the post
+> [Uma base no edge para empresas de agentes](https://www.tonlandia.com/concepts/edge-mcp-platform.html)
+> ([English](https://www.tonlandia.com/en/concepts/edge-mcp-platform.html)) on tonlandia.
+> This repo is built from the [`edge-mcp-platform`](https://github.com/devton/skills-blackhole/tree/main/skills/devops/edge-mcp-platform)
+> skill the post describes.
+
+## The four rules that shape it
+
+| Rule | How this repo keeps it |
+|---|---|
+| **An agent is a subject, not an accessory.** Each role has its own access: read the company's files, write its own folder, use one API key, nothing more. | The policy's subject is `{user}` or `{agent, tenant}`. The owner mints an agent token; the agent connects to the MCP with it and never borrows the owner's login. |
+| **Whatever the screen does, the MCP does.** | Each action is one capability in `src/core/`. The screen's `/api/<name>` route and the MCP tool `<name>` call the same function and ask the same policy question. |
+| **A client's secret is used, never seen.** | The vault seals values per tenant; no route or tool returns one. Commands get them on stdin, and output is scrubbed before it reaches a model, a log or a screen. |
+| **The client's machines are part of the operation**, without open ports, VPNs or root passwords lying around. | One SSH session installs a runner that dials **out** over a WebSocket; every command after that goes through it. |
+
+## The whole picture
 
 ```
                     +------------------------------ one Worker (wrangler.jsonc) ------------------------------+
@@ -17,6 +37,10 @@ server. Built from the [`edge-mcp-platform`](https://github.com/devton/skills-bl
                                          v                          |
                                tenant's Linux server -- runner/runner.py (systemd, stdlib only)
 ```
+
+Everything runs in one Worker because most of the time a tenant's dozens of agents are idle waiting for their next
+routine, and Workers do not charge for idle: one deploy, per-tenant state in Durable Objects, and the policy compiled
+to Wasm running inside the same isolate as the request (no network call to decide).
 
 ## What is here
 
