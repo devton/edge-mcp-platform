@@ -1,0 +1,37 @@
+// Template: one Worker serves the site (static assets), the API/BFF, the MCP server and the WebSocket endpoint.
+// Replace every <...>. IDs of KV/R2/Secrets Store are not secrets but are account-specific: never copy another project's.
+{
+  "name": "<app>",
+  "compatibility_date": "<today>",
+  "compatibility_flags": ["nodejs_compat"],          // ssh2, node:stream, Buffer
+  "main": "./worker.js",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "kv_namespaces": [
+    { "binding": "KV", "id": "<kv id>" },              // tenants, policy packages, vaults, routes
+    { "binding": "OAUTH_KV", "id": "<kv id>" }         // @cloudflare/workers-oauth-provider grants/tokens (may share the namespace)
+  ],
+  // optional: files too big or binary for KV (uploads, exports, run logs)
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "<app>-files" }],
+  // optional: durable multi-step jobs (provisioning, scheduled agent runs) with retries per step
+  "workflows": [{ "name": "<app>-job", "binding": "JOB", "class_name": "Job" }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "MACHINES", "class_name": "Machines" }, // one per tenant: SSH key + runner sockets (machine-do.ts)
+      { "name": "CLOCK", "class_name": "Clock" }        // one per tenant: alarms for schedules
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Machines", "Clock"] }],
+  // the vault's master key: ONE secret in the account's Secrets Store. Never remove the binding or change the value:
+  // every tenant's vault is wrapped under it (recovery codes are the only way back).
+  "secrets_store_secrets": [{ "binding": "VAULT_KEK", "store_id": "<store id>", "secret_name": "<APP>_VAULT_KEK" }],
+  "vars": { "CONTROL_HOST": "<app domain>" },
+  // Worker secrets (wrangler secret put): SESSION_SECRET (cookie HMAC, also the vault fallback KEK), provider keys...
+  "triggers": { "crons": ["7 * * * *"] },             // hourly safety net: re-arm per-tenant clocks
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true },
+  // ssh2's optional native modules (cpu-features, build/Release/*.node) cannot load in Workers: alias them to
+  // no-native.js. Proven with the Vite alias in astro.config.mjs (see ../frontend/SKILL.md); with plain wrangler, use
+  // "alias" for "cpu-features" and run `wrangler deploy --dry-run` to confirm the bundle builds.
+  "alias": { "cpu-features": "./src/lib/no-native.js" }
+}

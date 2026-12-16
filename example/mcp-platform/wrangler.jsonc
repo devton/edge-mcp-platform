@@ -1,5 +1,5 @@
 // One Worker serves the site (static assets), the API, the MCP server (with its own OAuth) and the runner socket.
-// Fill every <...> before the first deploy (RUNBOOK.md). IDs of KV/R2/Secrets Store are account specific, not secret.
+// Worked example: every value below is a placeholder and this is never deployed. A real deployment follows ../../RUNBOOK.md. IDs of KV/R2/Secrets Store are account specific, not secret.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "edge-mcp-platform",

@@ -1,0 +1,43 @@
+{
+  "name": "edge-mcp-platform",
+  "version": "1.0.0",
+  "entry": "SKILL.md",
+  "routing": "router-only",
+  "commands": [
+    {
+      "name": "mcp-worker",
+      "description": "Worker + OAuth MCP host, KV/R2/Durable Objects/Workflows, host routing, deploy",
+      "skill": "workflows/mcp-worker/SKILL.md"
+    },
+    {
+      "name": "durable-objects",
+      "description": "Per-tenant state with Durable Objects: SQLite storage, alarms and schedules, WebSocket hibernation, RPC; DO vs KV/R2/Workflows",
+      "skill": "workflows/durable-objects/SKILL.md"
+    },
+    {
+      "name": "access-policy",
+      "description": "Open Policy Agent Rego compiled to Wasm in the Worker; users and agents as subjects",
+      "skill": "workflows/access-policy/SKILL.md"
+    },
+    {
+      "name": "vault",
+      "description": "Per-tenant sealed client secrets: envelope encryption, grants, stdin injection, scrub, recovery",
+      "skill": "workflows/vault/SKILL.md"
+    },
+    {
+      "name": "ssh-bridge",
+      "description": "Worker-generated SSH keys, server bootstrap, outbound runner, temporary SSH bridge",
+      "skill": "workflows/ssh-bridge/SKILL.md"
+    },
+    {
+      "name": "frontend",
+      "description": "Astro + React + Zustand served by the same Worker",
+      "skill": "workflows/frontend/SKILL.md"
+    },
+    {
+      "name": "go-to-market",
+      "description": "Position and sell the platform with sales-machine-scaffold",
+      "skill": "workflows/go-to-market/SKILL.md"
+    }
+  ]
+}
