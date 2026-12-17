@@ -52,6 +52,7 @@ workflows/<cmd>/SKILL.md one contract per command (goal, scope, triggers, invari
 reference/               templates the contracts copy from (policy, engine, vault, SSH, runner, DOs, MCP server...)
 example/mcp-platform/    worked example: the whole platform, built by running the default order (placeholders only)
 docs/img/                the illustration above
+scripts/                 package-skill.sh: builds the claude.ai upload zip
 ```
 
 ## Install
@@ -67,8 +68,13 @@ git clone https://github.com/devton/edge-mcp-platform ~/.claude/skills/edge-mcp-
 Or for one project only, put it under `.claude/skills/edge-mcp-platform/` in that repository. The `example/` folder
 comes along and is harmless; delete it if you want the skill alone.
 
-**claude.ai**: zip `SKILL.md`, `template.json`, `RUNBOOK.md`, `workflows/` and `reference/` into one folder named
-`edge-mcp-platform` and upload it as a custom skill in your claude.ai settings.
+**claude.ai**: run `./scripts/package-skill.sh` and upload `dist/edge-mcp-platform.zip` as a custom skill in your
+claude.ai settings (Capabilities, Skills, Upload skill). Upload the zip, not just `SKILL.md`: without the other files
+the skill has only its router and cannot load any command.
+
+claude.ai accepts exactly one `SKILL.md` per skill, so the script flattens each `workflows/<cmd>/SKILL.md` into
+`workflows/<cmd>.md`, rewrites the links to match, and checks that every link in the package resolves. The catalog
+shows the skill as one entry; the seven commands live inside it and load when the router picks one.
 
 ## Use
 
