@@ -1,0 +1,45 @@
+// One Worker serves the site (static assets), the API, the MCP server (with its own OAuth) and the runner socket.
+// Worked example: every value below is a placeholder and this is never deployed. A real deployment follows ../../RUNBOOK.md. IDs of KV/R2/Secrets Store are account specific, not secret.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "edge-mcp-platform",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"], // ssh2 needs node APIs; fetch never reaches private IPs
+  "main": "./src/worker.ts",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "kv_namespaces": [
+    { "binding": "KV", "id": "00000000000000000000000000000000" },       // <kv id>: tenants, policy packages, vaults, schedules
+    { "binding": "OAUTH_KV", "id": "00000000000000000000000000000001" }  // <kv id>: OAuth grants and tokens
+  ],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "edge-mcp-platform-files" }],
+  "workflows": [{ "name": "edge-mcp-platform-job", "binding": "JOB", "class_name": "Job" }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "MACHINES", "class_name": "Machines" }, // one per tenant: SSH key + runner sockets
+      { "name": "CLOCK", "class_name": "Clock" }        // one per tenant: one alarm for its schedules
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Machines", "Clock"] }],
+  // The vault's master key: ONE Secrets Store secret. Uncomment after the account owner creates it (RUNBOOK.md).
+  // Never remove the binding or change its value once a vault exists. Until then FALLBACK_SECRET seals vaults.
+  // "secrets_store_secrets": [{ "binding": "VAULT_KEK", "store_id": "<store id>", "secret_name": "EDGE_MCP_VAULT_KEK" }],
+  "vars": {
+    "CONTROL_HOST": "example.com",  // <app domain>: apex; mcp.<domain> and <tenant>.<domain> must route here too
+    "ACCESS_TEAM_DOMAIN": "",       // <team>.cloudflareaccess.com (docs/identity.md)
+    "ACCESS_AUD": "",
+    "OPEN_SIGNUP": "0"
+  },
+  // Secrets (wrangler secret put): SESSION_SECRET, FALLBACK_SECRET. For `wrangler dev`, put them in .dev.vars.
+  "triggers": { "crons": ["7 * * * *"] }, // hourly safety net: re-arm per-tenant clocks
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "404-page" },
+  // ssh2 reads __dirname at load time (agent.js); Workers has none
+  "define": { "__dirname": "\"/\"" },
+  // ssh2's optional native modules cannot load in Workers
+  "alias": {
+    "cpu-features": "./src/lib/no-native.js",
+    "./crypto/build/Release/sshcrypto.node": "./src/lib/no-native.js"
+  }
+  // "routes": [{ "pattern": "example.com", "custom_domain": true }, { "pattern": "*.example.com/*", "zone_name": "example.com" }]
+}

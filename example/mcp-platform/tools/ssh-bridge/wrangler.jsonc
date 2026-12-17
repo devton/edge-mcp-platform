@@ -1,0 +1,14 @@
+// TEMPORARY operator tool (not product): deploy, use, then `wrangler delete`. Record creation and deletion in RUNBOOK.md.
+{
+  "name": "ssh-bridge-temp",
+  "main": "./worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "define": { "__dirname": "\"/\"" },
+  "alias": {
+    "cpu-features": "../../src/lib/no-native.js",
+    "./crypto/build/Release/sshcrypto.node": "../../src/lib/no-native.js"
+  }
+  // secrets: wrangler secret put HOST / KEY / TOKEN [/ FINGERPRINT / USER / PORT]
+}

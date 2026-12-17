@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@layer base {
+  body { @apply bg-zinc-50 text-zinc-900 antialiased; }
+  h1 { @apply text-2xl font-semibold; }
+  h2 { @apply text-lg font-semibold; }
+  input, select, textarea { @apply rounded border border-zinc-300 bg-white px-2 py-1 text-sm; }
+  button { @apply rounded bg-zinc-900 px-3 py-1 text-sm text-white hover:bg-zinc-700 disabled:opacity-50; }
+  button.secondary { @apply bg-white text-zinc-900 border border-zinc-300 hover:bg-zinc-100; }
+  code, pre { @apply font-mono text-xs; }
+}
